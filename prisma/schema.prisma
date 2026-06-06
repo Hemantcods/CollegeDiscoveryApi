@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model College {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  city        String
+  state       String
+  type        String   // private / public / deemed
+  rating      Float
+  totalFee    Int      // annual fee in INR
+  established Int
+  imageUrl    String?
+  description String
+
+  courses     Course[]
+  placements  Placement[]
+  reviews     Review[]
+  examCutoffs ExamCutoff[]
+
+  createdAt   DateTime @default(now())
+}
+
+model Course {
+  id         String  @id @default(cuid())
+  collegeId  String
+  name       String  // B.Tech, MBA, etc.
+  duration   Int     // years
+  fee        Int
+  seats      Int
+  college    College @relation(fields: [collegeId], references: [id])
+}
+
+model Placement {
+  id              String  @id @default(cuid())
+  collegeId       String
+  year            Int
+  avgPackage      Int     // LPA in thousands
+  highestPackage  Int
+  placementRate   Float   // percentage
+  topRecruiters   String  // JSON string array
+  college         College @relation(fields: [collegeId], references: [id])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  collegeId  String
+  rating     Float
+  title      String
+  body       String
+  author     String
+  createdAt  DateTime @default(now())
+  college    College  @relation(fields: [collegeId], references: [id])
+}
+
+model ExamCutoff {
+  id        String  @id @default(cuid())
+  collegeId String
+  examName  String  // JEE Main, JEE Advanced, CAT, etc.
+  category  String  // General, OBC, SC, ST
+  minRank   Int
+  maxRank   Int
+  year      Int
+  college   College @relation(fields: [collegeId], references: [id])
+}
